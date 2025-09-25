@@ -1,0 +1,39 @@
+DEBUG = 0
+
+CC          = icc
+LINK        = link386
+
+BASELIBS    = DDE4MBS.LIB OS2386.LIB 
+
+!IF "$(DEBUG)"=="1"
+DEBUG      = /Ti+ /O- 
+
+ALLOBJ     = editor2.OBJ 
+LFLAGS     = /map /nod /noe /co /de /EXEPACK /BASE:0x10000
+
+!ELSE
+DEBUG      =
+
+ALLOBJ     = editor2.OBJ 
+LFLAGS     = /co /packc /packd /f /EXEPACK /BASE:0x10000
+!ENDIF
+
+COMPILE = /Q+ /Fi /Si /Ss /W3 /Kbcepr /Gm+ /Gd- /O+ /C /DINCL_32
+
+CFLAGS = $(COMPILE)
+COMMODFLAGS =$(COMPILE_MOD)
+
+all: editor2.EXE
+
+
+editor2.exe: $(ALLOBJ) editor2.res editor2.def
+ $(LINK) $(ALLOBJ), editor2.exe , $(LFLAGS), $(BASELIBS) , editor2.def
+ rc editor2.res
+
+editor2.obj: editor2.c editor2.h
+  $(CC) $(CFLAGS) $(DEBUG) editor2.c
+
+editor2.res: editor2.rc editor2.h editor.ico
+  rc -r editor2.rc
+
+
